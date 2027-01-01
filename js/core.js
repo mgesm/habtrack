@@ -1,6 +1,6 @@
 'use strict';
-var APP_VERSION = '2027.01.01.5';
-var APP_PUBLISHED_AT = '01/01/2027 12:35 CET';
+var APP_VERSION = '2027.01.01.6';
+var APP_PUBLISHED_AT = '01/01/2027 12:58 CET';
 var SB_URL = 'https://bpwwjfibxjvrkodhvthe.supabase.co';
 var SB_KEY = 'sb_publishable_DUno6axx3HkSElLGRQnKhQ_oGnVddHb';
 var sb = window.supabase && typeof window.supabase.createClient === 'function'

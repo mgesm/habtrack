@@ -12,16 +12,16 @@
 }
 
 @font-face {
-  font-family: 'Sora';
-  src: url('./fonts/sora-latin-700-normal.woff2') format('woff2');
+  font-family: 'Syne';
+  src: url('./fonts/syne-latin-700-normal.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Sora';
-  src: url('./fonts/sora-latin-800-normal.woff2') format('woff2');
+  font-family: 'Syne';
+  src: url('./fonts/syne-latin-800-normal.woff2') format('woff2');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -36,7 +36,7 @@
 
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
-  --font-logo: 'Sora', var(--font-sans);
+  --font-logo: 'Syne', var(--font-sans);
 
   /* Superficies Modo Claro (Alabastro / Frost White) */
   --bg: #EEF0F3;
@@ -56,18 +56,19 @@
   --separator: rgba(60, 60, 67, 0.12);
   --separator2: rgba(60, 60, 67, 0.06);
 
-  /* Colores semánticos e identidad habtrack */
+  /* Colores semánticos e identidad propia habtrack (coral cinético · turquesa · esmeralda) */
   --teal: #00C7BE;
   --teal-text: #007A74;
   --green: #34C759;
   --green-text: #1E7B35;
-  --brand-accent: #009B93;
+  --brand-coral: #FF5E3A;
+  --brand-accent: #D94826;
   --brand-green: #1E8E49;
   --red: #FF3B30;
   --amber: #FF9500;
   --blue: #007AFF;
   --indigo: #5856D6;
-  --accent-grad: linear-gradient(135deg, #00C7BE 0%, #34C759 100%);
+  --accent-grad: linear-gradient(135deg, #FF5E3A 0%, #FF9F0A 100%);
 
   /* Liquid Glass y elevación */
   --glass-blur: blur(40px) saturate(180%);
@@ -117,7 +118,7 @@
 
     --teal-text: #32E0D6;
     --green-text: #34C759;
-    --brand-accent: #00C7BE;
+    --brand-accent: #FF6E4A;
     --brand-green: #34C759;
 
     --glass-hi: rgba(255, 255, 255, 0.22);
@@ -147,7 +148,7 @@
 
   --teal-text: #32E0D6;
   --green-text: #34C759;
-  --brand-accent: #00C7BE;
+  --brand-accent: #FF6E4A;
   --brand-green: #34C759;
 
   --glass-hi: rgba(255, 255, 255, 0.22);
@@ -246,28 +247,28 @@ table,
 }
 
 .mesh-orb.m1 {
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(0, 199, 190, 0.44), transparent 70%);
-  top: -140px;
-  left: -110px;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(255, 94, 58, 0.34), transparent 70%);
+  top: -150px;
+  left: -120px;
 }
 
 .mesh-orb.m2 {
-  width: 360px;
-  height: 360px;
-  background: radial-gradient(circle, rgba(88, 86, 214, 0.30), transparent 70%);
-  top: 32%;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(0, 212, 200, 0.32), transparent 70%);
+  top: 28%;
   right: -130px;
   animation-delay: -9s;
 }
 
 .mesh-orb.m3 {
-  width: 320px;
-  height: 320px;
-  background: radial-gradient(circle, rgba(52, 199, 89, 0.32), transparent 70%);
-  bottom: -100px;
-  left: 16%;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(88, 86, 214, 0.26), transparent 70%);
+  bottom: -110px;
+  left: 18%;
   animation-delay: -17s;
 }
 
@@ -285,59 +286,41 @@ table,
   50% { transform: translate(28px, -22px) scale(1.07); }
 }
 
-/* 5. Isotipo exclusivo habtrack (2x2 cadena progresiva) */
-.ht-mark {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 3px;
-  padding: 5px;
-  border-radius: 11px;
-  background: rgba(12, 20, 24, 0.90);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16), 0 1px 0 rgba(255, 255, 255, 0.14) inset;
+/* 5. Emblema escultórico habtrack y carga "Kinetic Ribbon Ignition" */
+.ht-emblem-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(10, 14, 24, 0.20);
 }
 
-.ht-mark-sm {
-  width: 30px;
-  height: 30px;
-  padding: 4px;
-  gap: 2.5px;
-  border-radius: 9px;
-}
-
-.ht-mark-md {
-  width: 36px;
-  height: 36px;
-  padding: 5px;
-  gap: 3px;
-  border-radius: 11px;
-}
-
-.ht-mark-lg {
-  width: 62px;
-  height: 62px;
-  padding: 10px;
-  gap: 5px;
-  border-radius: 18px;
-  box-shadow: 0 14px 34px rgba(0, 168, 158, 0.22), 0 1px 0 rgba(255, 255, 255, 0.20) inset;
-}
-
-.ht-mark-cell {
-  border-radius: 3px;
+.ht-emblem-wrap img {
   display: block;
 }
 
-.ht-mark-lg .ht-mark-cell {
-  border-radius: 6px;
+.ht-emblem-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
 }
 
-.ht-mark-cell.c1 { background: rgba(0, 199, 190, 0.28); }
-.ht-mark-cell.c2 { background: rgba(0, 199, 190, 0.54); }
-.ht-mark-cell.c3 { background: rgba(29, 198, 139, 0.78); }
-.ht-mark-cell.c4 { background: var(--accent-grad); box-shadow: 0 0 8px rgba(52, 199, 89, 0.45); }
+.ht-emblem-md {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
 
-/* 6. Pantalla de carga exclusiva habtrack ("Chain Ignition") */
+.ht-emblem-lg {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(255, 94, 58, 0.22), 0 8px 24px rgba(0, 212, 200, 0.18);
+}
+
+/* 6. Pantalla de carga exclusiva habtrack */
 .loading-overlay {
   position: fixed;
   inset: 0;
@@ -362,70 +345,68 @@ table,
   gap: 14px;
 }
 
-.ht-loader-chain {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg2);
-  border: 1px solid var(--card-border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-inner), var(--shadow-sm);
+.ht-loader-emblem {
+  width: 76px;
+  height: 76px;
+  border-radius: 21px;
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(255, 94, 58, 0.20), 0 8px 24px rgba(0, 0, 0, 0.18);
+  animation: ldEmblemFloat 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-.ht-loader-tile {
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
-  transform: scale(0.84);
-  opacity: 0.25;
-  will-change: transform, opacity;
-  animation: htTileIgnite 1.35s cubic-bezier(0.34, 1.40, 0.64, 1) infinite;
+.ht-loader-emblem .ld-pillar {
+  transform-origin: 156px 404px;
+  animation: ldPillarPop 1.4s cubic-bezier(0.34, 1.40, 0.64, 1) infinite;
 }
 
-.ht-loader-tile.t1 {
-  background: rgba(0, 199, 190, 0.42);
-  animation-delay: 0s;
-}
-.ht-loader-tile.t2 {
-  background: rgba(0, 199, 190, 0.66);
-  animation-delay: 0.14s;
-}
-.ht-loader-tile.t3 {
-  background: rgba(29, 198, 139, 0.85);
-  animation-delay: 0.28s;
-}
-.ht-loader-tile.t4 {
-  background: var(--accent-grad);
-  animation-delay: 0.42s;
+.ht-loader-emblem .ld-arch {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: ldArchDraw 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-@keyframes htTileIgnite {
-  0%, 100% { transform: scale(0.84); opacity: 0.30; }
-  35% { transform: scale(1.12); opacity: 1; }
-  62% { transform: scale(1.0); opacity: 0.92; }
+.ht-loader-emblem .ld-orb {
+  transform-origin: 336px 144px;
+  animation: ldOrbPulse 1.4s cubic-bezier(0.34, 1.50, 0.64, 1) infinite;
+}
+
+@keyframes ldEmblemFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes ldPillarPop {
+  0%, 100% { transform: scaleY(0.88); opacity: 0.78; }
+  35%, 75% { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes ldArchDraw {
+  0% { stroke-dashoffset: 420; opacity: 0.35; }
+  50%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.85; }
+}
+
+@keyframes ldOrbPulse {
+  0%, 35% { transform: scale(0.55); opacity: 0.35; }
+  68% { transform: scale(1.14); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.92; }
 }
 
 .ht-loader-wordmark {
   font-family: var(--font-logo);
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   line-height: 1;
   color: var(--text);
   animation: htBrandRise 0.55s cubic-bezier(0.16, 1, 0.30, 1) both;
 }
 
-.ht-loader-wordmark .ht-wm-accent {
-  color: var(--brand-accent);
-}
-
 .ht-loader-sub {
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text3);
   animation: htBrandRise 0.65s cubic-bezier(0.16, 1, 0.30, 1) 0.08s both;
 }
@@ -554,15 +535,11 @@ table,
 
 .auth-wordmark {
   font-family: var(--font-logo);
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
+  letter-spacing: -0.05em;
+  line-height: 1;
   color: var(--text);
-}
-
-.auth-wordmark span {
-  color: var(--brand-accent);
 }
 
 .auth-subtitle {
@@ -799,7 +776,7 @@ table,
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.30) inset, 0 8px 20px rgba(0, 180, 155, 0.28);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.30) inset, 0 8px 22px rgba(255, 94, 58, 0.32);
   transition: transform 0.16s ease, opacity 0.16s ease;
 }
 
@@ -936,14 +913,10 @@ table,
 
 .header-wordmark {
   font-family: var(--font-logo);
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
   color: var(--text);
-}
-
-.header-wordmark span {
-  color: var(--brand-accent);
 }
 
 .header-actions {
@@ -1173,7 +1146,7 @@ table,
   border-radius: 50%;
   background: var(--accent-grad);
   color: #FFFFFF;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.36) inset, 0 10px 26px rgba(0, 180, 155, 0.40);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.36) inset, 0 10px 26px rgba(255, 94, 58, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.30);
   display: flex;
   align-items: center;
@@ -1285,125 +1258,127 @@ table,
   letter-spacing: 0.01em;
 }
 
-/* 13. Layout de Escritorio (>= 768px) */
+/* 13. Layout de Escritorio (>= 768px) — Top Floating Island exclusivo de habtrack */
 .dt-layout {
   display: none;
   min-height: 100dvh;
+  flex-direction: column;
 }
 
-.dt-sidebar {
-  position: fixed;
+.dt-top-dock {
+  position: sticky;
   top: 0;
-  left: 0;
-  bottom: 0;
-  width: 224px;
-  padding: 20px 14px 16px;
+  z-index: 110;
+  padding: 14px 24px 6px;
+  background: linear-gradient(180deg, var(--bg) 60%, transparent);
+}
+
+.dt-top-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 8px 12px 8px 14px;
+  border-radius: var(--radius-xl);
   background: var(--bg2);
-  border-right: 1px solid var(--card-border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-inner);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(36px) saturate(200%);
+  -webkit-backdrop-filter: blur(36px) saturate(200%);
+  box-shadow: var(--glass-inner), var(--shadow-sm);
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  z-index: 100;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .dt-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 6px;
   cursor: pointer;
-}
-
-.dt-brand-text {
-  display: flex;
-  flex-direction: column;
+  flex-shrink: 0;
 }
 
 .dt-wordmark {
   font-family: var(--font-logo);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
   line-height: 1;
   color: var(--text);
 }
 
-.dt-wordmark span {
-  color: var(--brand-accent);
-}
-
-.dt-tagline {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text3);
-  margin-top: 2px;
-}
-
-.dt-nav {
-  display: flex;
-  flex-direction: column;
+.dt-nav-island {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg3);
+  border: 0.5px solid var(--separator2);
 }
 
 .dt-nav-item {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 0 15px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text2);
+  color: var(--text3);
   font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  display: flex;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 7px;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .dt-nav-item:hover {
-  background: var(--bg3);
   color: var(--text);
 }
 
 .dt-nav-item.active {
-  background: var(--bg4);
+  background: var(--bg-grouped);
   border-color: var(--card-border);
   color: var(--text);
-  box-shadow: var(--glass-inner);
+  box-shadow: var(--shadow-sm);
 }
 
-.dt-add-btn {
-  margin-top: 4px;
-}
-
-.dt-sidebar-footer {
-  margin-top: auto;
-}
-
-.dt-user-card {
+.dt-top-right {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border-radius: var(--radius-md);
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dt-add-compact {
+  width: auto;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+}
+
+.dt-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--radius-pill);
   background: var(--bg3);
   border: 0.5px solid var(--separator2);
+  cursor: pointer;
+  max-width: 190px;
 }
 
 .dt-avatar {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--accent-grad);
   color: #FFFFFF;
   font-family: var(--font-logo);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -1413,12 +1388,11 @@ table,
 
 .dt-user-meta {
   min-width: 0;
-  flex: 1;
 }
 
 .dt-email {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -1426,24 +1400,70 @@ table,
 }
 
 .dt-sync-label {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 10px;
+  font-weight: 600;
   color: var(--text3);
 }
 
 .dt-main {
   flex: 1;
-  margin-left: 224px;
-  padding: 26px 32px 48px;
+  width: 100%;
+  padding: 14px 24px 48px;
   min-width: 0;
 }
 
 .dt-main-inner {
-  max-width: 1180px;
+  max-width: 1320px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+}
+
+/* Micro-anillo de progreso diario integrado en cabecera */
+.today-ring-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 11px 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--glass-inner), var(--shadow-sm);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text2);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.today-ring-pill.is-perfect {
+  border-color: rgba(52, 199, 89, 0.50);
+  background: rgba(52, 199, 89, 0.14);
+  color: var(--green-text);
+}
+
+.today-ring-svg {
+  transform: rotate(-90deg);
+  flex-shrink: 0;
+}
+
+.today-ring-track {
+  fill: none;
+  stroke: var(--bg4);
+  stroke-width: 2.5;
+}
+
+.today-ring-fill {
+  fill: none;
+  stroke: var(--brand-coral);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+}
+
+.today-ring-pill.is-perfect .today-ring-fill {
+  stroke: var(--green);
 }
 
 .dt-page-head {
@@ -3063,6 +3083,259 @@ table,
   .board-row {
     padding-left: 10px;
     padding-right: 10px;
+    gap: 6px;
+  }
+}
+
+/* ==========================================================================
+   21. REDISEÑO EVERYDAY-FIRST — Recuadros Grandes y Tablero Protagonista
+   ========================================================================== */
+
+.ev-top-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ev-period-cluster,
+.ev-filters-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ev-filters-cluster {
+  margin-left: auto;
+  max-width: 100%;
+}
+
+/* Móvil: cabecera fija de 7 días + bandas full-width con 7 recuadros GRANDES */
+.ev-mobile-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ev-mob-days-sticky {
+  position: sticky;
+  top: calc(58px + var(--safe-top));
+  z-index: 40;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  box-shadow: var(--glass-inner), var(--shadow-sm);
+}
+
+.ev-bands-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ev-habit-band {
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 12px 12px 13px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-inner), var(--shadow-sm);
+}
+
+.ev-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+  cursor: pointer;
+}
+
+.ev-band-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ev-band-titles {
+  min-width: 0;
+}
+
+.ev-band-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ev-band-freq {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+}
+
+.ev-band-streak {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ev-streak-val {
+  font-family: var(--font-logo);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text3);
+  line-height: 1;
+}
+
+.ev-streak-best {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text4);
+}
+
+.ev-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  align-items: center;
+}
+
+/* Recuadros grandes y llamativos (móvil ~46-52px, escritorio 44-48px) */
+.ev-tiles-grid .habit-cell {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 44px;
+  aspect-ratio: 1 / 1;
+  border-radius: 13px;
+  border-width: 1.25px;
+}
+
+.cell-check-svg {
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.cell-today-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.ev-bands-list .board-group-header {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--separator2);
+  margin-top: 4px;
+}
+
+/* Escritorio: recuadros grandes 44x44px en tablero panorámico */
+@media (min-width: 768px) {
+  .board-card {
+    margin-top: 0;
+    border-radius: 24px;
+  }
+
+  .board-header-row {
+    padding: 12px 18px 10px;
+    gap: 12px;
+  }
+
+  .board-row {
+    padding: 10px 18px;
+    gap: 12px;
+    min-height: 64px;
+  }
+
+  .board-habit-sticky {
+    width: 214px;
+    gap: 11px;
+  }
+
+  .board-habit-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .board-habit-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .board-cells-track {
+    gap: 7px;
+  }
+
+  .habit-cell {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border-width: 1.25px;
+  }
+
+  .habit-cell:hover:not(:disabled) {
+    transform: scale(1.06);
+  }
+
+  .board-day-head {
+    padding: 6px 4px;
+    border-radius: 11px;
+  }
+
+  .board-day-num {
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .board-metrics-head,
+  .board-metrics {
+    grid-template-columns: repeat(3, 56px);
+    padding-left: 12px;
+  }
+
+  .board-metric-val {
+    font-size: 15px;
+    font-weight: 800;
+  }
+}
+
+@media (max-width: 1040px) and (min-width: 768px) {
+  .dt-user-meta {
+    display: none;
+  }
+
+  .dt-user-pill {
+    padding: 4px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ev-period-cluster,
+  .ev-filters-cluster {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+
+  .ev-tiles-grid {
     gap: 6px;
   }
 }

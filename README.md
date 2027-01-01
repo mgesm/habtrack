@@ -1,6 +1,6 @@
 # habtrack
 
-PWA privada de seguimiento diario de hábitos inspirada en la mecánica de cadenas visuales (*Don't Break the Chain*) y construida sobre el lenguaje de diseño *White Edition & Liquid Glass* con identidad propia (`Sora`, isotipo 2x2 progresivo y animación de carga *Chain Ignition*).
+PWA privada de seguimiento diario de hábitos inspirada en la mecánica de cadenas visuales (*Don't Break the Chain*) y construida sobre el lenguaje de diseño *White Edition & Liquid Glass* con identidad y disposición propias (`Syne 800`, emblema escultórico Kinetic `h`, barra superior flotante *Top Island*, pantalla de carga *Kinetic Ribbon Ignition* y tablero de recuadros grandes).
 
 ## Características
 
@@ -17,7 +17,7 @@ PWA privada de seguimiento diario de hábitos inspirada en la mecánica de caden
 
 - `index.html`, `styles.css`, `manifest.json`, `serviceworker.js`: app shell PWA zero-bundler con CSP estricta (`script-src 'self'`).
 - `js/theme-init.js`, `js/core.js`, `js/habits.js`, `js/sync.js`, `js/board.js`, `js/charts.js`, `js/export.js`, `js/ui.js`, `js/bootstrap.js`.
-- `fonts/`: `Sora` (700/800) e `Inter` variable locales para operación offline.
+- `fonts/`: `Syne` (700/800) e `Inter` variable locales para operación offline.
 - `vendor/` y `supabase-js.min.js`: librerías locales (`jspdf`, `exceljs`, `supabase-js`).
 - `supabase/migrations/` y `supabase/functions/`: esquema SQL con RLS/Realtime/RPC y funciones `automatic-backup` y `restore-backup`.
 - `scripts/`: validador estático y suites de tests unitarios en Node.

@@ -1,5 +1,5 @@
 'use strict';
-var CACHE_NAME = 'habtrack-cache-v5';
+var CACHE_NAME = 'habtrack-cache-v6';
 var CACHE_PREFIX = 'habtrack-cache-';
 var CRITICAL_PRECACHE = [
   './',
@@ -8,8 +8,8 @@ var CRITICAL_PRECACHE = [
   './manifest.json',
   './favicon.svg',
   './supabase-js.min.js',
-  './fonts/sora-latin-700-normal.woff2',
-  './fonts/sora-latin-800-normal.woff2',
+  './fonts/syne-latin-700-normal.woff2',
+  './fonts/syne-latin-800-normal.woff2',
   './js/theme-init.js',
   './js/core.js',
   './js/habits.js',

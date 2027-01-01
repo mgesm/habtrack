@@ -1122,6 +1122,7 @@ function renderCurrentView() {
     target.innerHTML = renderBoardTab();
     return;
   }
+  if (typeof updateHeaderTodayPulse === 'function') updateHeaderTodayPulse();
   if (activeTab === 1) {
     target.innerHTML = renderHabitsTab();
     return;

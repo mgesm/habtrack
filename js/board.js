@@ -1,7 +1,7 @@
 'use strict';
 
 // =============================================================================
-// habtrack — Tablero Interactivo estilo everyday Pro + Persistencia (Fase 2)
+// habtrack — Tablero Visual de Bloques Grandes estilo everyday Pro (Rediseño)
 // =============================================================================
 
 var boardFilter = 'all';       // 'all' | 'pending' | 'group:<id>'
@@ -14,7 +14,7 @@ var _lpStartX = 0;
 var _lpStartY = 0;
 
 // -----------------------------------------------------------------------------
-// 1. Capa de datos (Supabase directo; en Fase 4 se acopla a window.htSync)
+// 1. Capa de datos (delega en window.htSync* cuando sync.js está cargado)
 // -----------------------------------------------------------------------------
 
 async function fetchAllTableRows(table, orderCol) {
@@ -65,11 +65,7 @@ async function loadUserData(force) {
       console.error('Error cargando datos de habtrack:', err);
       syncState = 'err';
       if (typeof updateUserChrome === 'function') updateUserChrome();
-      if (err && err.code === '42P01') {
-        showSuccessToast('Ejecuta primero el script SQL inicial en Supabase');
-      } else if (!isOffline) {
-        showSuccessToast('No se pudieron cargar los hábitos');
-      }
+      if (!isOffline) showSuccessToast('No se pudieron cargar los hábitos');
       return false;
     } finally {
       _loadingDataPromise = null;
@@ -117,7 +113,6 @@ async function setHabitDayState(habitId, dateKey, status, noteText, opts) {
   var cleanNote = String(noteText != null ? noteText : (prevLog ? prevLog.note : '')).trim().slice(0, 500);
 
   if (!status) {
-    // Eliminar registro del día
     habitLogs = habitLogs.filter(function (l) {
       return !(l.habit_id === habitId && String(l.log_date).slice(0, 10) === dateKey);
     });
@@ -170,16 +165,15 @@ async function setHabitDayState(habitId, dateKey, status, noteText, opts) {
 }
 
 // -----------------------------------------------------------------------------
-// 2. Utilidades de ventana temporal y ordenación del tablero
+// 2. Ventana temporal optimizada para recuadros GRANDES (7 días móvil / 10–14 PC)
 // -----------------------------------------------------------------------------
 
 function getBoardVisibleDayCount() {
   var w = window.innerWidth;
-  if (w >= 1180) return 16;
-  if (w >= 920) return 12;
-  if (w >= 768) return 9;
-  if (w >= 430) return 7;
-  return 6;
+  if (w >= 1220) return 14;
+  if (w >= 980) return 11;
+  if (w >= 768) return 8;
+  return 7; // En móvil cada banda ocupa el 100 % del ancho -> 7 recuadros grandes de ~46–52 px
 }
 
 function getBoardDates() {
@@ -210,6 +204,31 @@ function shiftBoardDays(delta) {
 function onJumpToday() {
   boardAnchorDate = todayKey();
   renderCurrentView();
+}
+
+function updateHeaderTodayPulse(summaryObj) {
+  var sum = summaryObj;
+  if (!sum) {
+    var activeAll = habits.filter(function (h) { return h && !h.archived_at; });
+    sum = computeBoardSummary(activeAll, todayKey());
+  }
+  var pct = sum.scheduledToday > 0 ? Math.min(1, sum.doneToday / sum.scheduledToday) : 0;
+  var circumference = 47.12;
+  var offset = (circumference * (1 - pct)).toFixed(2);
+
+  var mRing = document.getElementById('mobTodayRing');
+  var mTxt = document.getElementById('mobTodayPulseText');
+  var mPill = document.getElementById('mobTodayPulse');
+  if (mRing) mRing.setAttribute('stroke-dashoffset', offset);
+  if (mTxt) mTxt.textContent = sum.doneToday + '/' + sum.scheduledToday;
+  if (mPill) mPill.classList.toggle('is-perfect', sum.isPerfectDay);
+
+  var dRing = document.getElementById('dtTodayRing');
+  var dTxt = document.getElementById('dtTodayPulseText');
+  var dPill = document.getElementById('dtTodayPulse');
+  if (dRing) dRing.setAttribute('stroke-dashoffset', offset);
+  if (dTxt) dTxt.textContent = sum.doneToday + ' / ' + sum.scheduledToday + ' hoy';
+  if (dPill) dPill.classList.toggle('is-perfect', sum.isPerfectDay);
 }
 
 function getActiveHabitsSorted() {
@@ -256,7 +275,7 @@ function getActiveHabitsSorted() {
 }
 
 // -----------------------------------------------------------------------------
-// 3. Renderizado de celdas y tablero estilo everyday Pro
+// 3. Renderizado de recuadros grandes visuales (Everyday-First Layout)
 // -----------------------------------------------------------------------------
 
 function renderSingleCellHtml(habit, dateKey, stats, theme, today) {
@@ -278,8 +297,18 @@ function renderSingleCellHtml(habit, dateKey, stats, theme, today) {
   if (status === 'done') {
     var pos = stats.chainPosByDate[dateKey] || 1;
     var cs = getCellColorStyle(habit, pos, theme);
+    var rgb = hexToRgbTuple(habit.color);
+    var glowAlpha = (0.14 + cs.intensity * 0.24).toFixed(2);
     classes.push('is-done');
-    styleAttr = 'background:' + cs.bg + ';border-color:' + cs.border + ';';
+    styleAttr =
+      'background:' + cs.bg + ';' +
+      'border-color:' + cs.border + ';' +
+      'box-shadow:0 1px 0 rgba(255,255,255,0.34) inset,0 6px 16px rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + glowAlpha + ');';
+    // Micro-marca visual limpia de completado dentro del recuadro grande
+    innerHtml +=
+      '<svg class="cell-check-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="' + cs.dotColor + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="20 6 9 17 4 12"/>' +
+      '</svg>';
     if (hasNote) {
       classes.push('has-note');
       innerHtml += '<span class="cell-note-dot" style="background:' + cs.dotColor + ';"></span>';
@@ -287,7 +316,7 @@ function renderSingleCellHtml(habit, dateKey, stats, theme, today) {
     ariaLabel += ' · completado (racha ' + pos + ')';
   } else if (status === 'skipped') {
     classes.push('is-skipped');
-    innerHtml += '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg>';
+    innerHtml += '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg>';
     if (hasNote) {
       classes.push('has-note');
       innerHtml += '<span class="cell-note-dot"></span>';
@@ -298,8 +327,11 @@ function renderSingleCellHtml(habit, dateKey, stats, theme, today) {
       classes.push('is-rest');
       ariaLabel += ' · día de descanso';
     } else if (isTodayCell) {
-      var rgb = hexToRgbTuple(habit.color);
-      styleAttr = 'border-color:rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.45);';
+      var rgbT = hexToRgbTuple(habit.color);
+      styleAttr =
+        'border-color:rgba(' + rgbT[0] + ',' + rgbT[1] + ',' + rgbT[2] + ',0.55);' +
+        'background:rgba(' + rgbT[0] + ',' + rgbT[1] + ',' + rgbT[2] + ',0.07);';
+      innerHtml += '<span class="cell-today-dot" style="background:' + htmlEscape(habit.color) + ';"></span>';
       ariaLabel += ' · pendiente hoy';
     } else {
       ariaLabel += ' · sin completar';
@@ -321,10 +353,10 @@ function renderSingleCellHtml(habit, dateKey, stats, theme, today) {
 function renderBoardHabitRowHtml(habit, dates, theme, today) {
   var stats = computeHabitStats(habit, today);
   var rgb = hexToRgbTuple(habit.color);
-  var iconBg = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (theme === 'dark' ? '0.20' : '0.14') + ')';
+  var iconBg = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (theme === 'dark' ? '0.22' : '0.15') + ')';
   var freqHint = habit.frequency_type && habit.frequency_type !== 'daily' ? describeHabitFrequency(habit) : '';
   var kindTag = habit.kind === 'break'
-    ? '<span class="habit-kind-pill" title="Romper hábito">' + renderHabitIconSvg('shield', 11) + '</span>'
+    ? '<span class="habit-kind-pill" title="Romper hábito">' + renderHabitIconSvg('shield', 12) + '</span>'
     : '';
 
   var cellsHtml = '';
@@ -332,32 +364,48 @@ function renderBoardHabitRowHtml(habit, dates, theme, today) {
     cellsHtml += '<div class="board-cell-slot">' + renderSingleCellHtml(habit, dates[i], stats, theme, today) + '</div>';
   }
 
-  var metricsHtml = IS_DESKTOP
-    ? '<div class="board-metrics">' +
-        '<div class="board-metric-val streak-num' + (stats.currentStreak > 0 ? ' is-active' : '') + '" data-metric="current" style="' + (stats.currentStreak > 0 ? 'color:' + htmlEscape(habit.color) + ';' : '') + '">' + stats.currentStreak + '</div>' +
-        '<div class="board-metric-val streak-num" data-metric="longest">' + stats.longestStreak + '</div>' +
-        '<div class="board-metric-val streak-num" data-metric="total">' + stats.totalCompletions + '</div>' +
-      '</div>'
-    : '';
+  // En móvil: banda de ancho completo con cabecera de hábito arriba + 7 recuadros grandes debajo
+  if (!IS_DESKTOP) {
+    return (
+      '<article class="ev-habit-band" data-board-row="' + htmlEscape(habit.id) + '">' +
+        '<div class="ev-band-head" data-action="open-habit-edit" data-id="' + htmlEscape(habit.id) + '" role="button" tabindex="0">' +
+          '<div class="ev-band-left">' +
+            '<div class="board-habit-icon" style="background:' + iconBg + ';color:' + htmlEscape(habit.color) + ';">' +
+              renderHabitIconSvg(habit.icon, 16) +
+            '</div>' +
+            '<div class="ev-band-titles">' +
+              '<div class="ev-band-name">' + htmlEscape(habit.name) + kindTag + '</div>' +
+              (freqHint ? '<div class="ev-band-freq">' + htmlEscape(freqHint) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="ev-band-streak tabular-nums">' +
+            '<span class="ev-streak-val" data-mobile-streak="' + htmlEscape(habit.id) + '" style="' + (stats.currentStreak > 0 ? 'color:' + htmlEscape(habit.color) + ';' : '') + '">' + stats.currentStreak + '</span>' +
+            '<span class="ev-streak-best" data-mobile-best="' + htmlEscape(habit.id) + '">/ ' + stats.longestStreak + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ev-tiles-grid">' + cellsHtml + '</div>' +
+      '</article>'
+    );
+  }
 
+  // En escritorio: tablero panorámico ancho completo con recuadros grandes 44x44px + Racha/Récord/Total
   return (
     '<div class="board-row" data-board-row="' + htmlEscape(habit.id) + '">' +
       '<div class="board-habit-sticky" data-action="open-habit-edit" data-id="' + htmlEscape(habit.id) + '" role="button" tabindex="0">' +
         '<div class="board-habit-icon" style="background:' + iconBg + ';color:' + htmlEscape(habit.color) + ';">' +
-          renderHabitIconSvg(habit.icon, 16) +
+          renderHabitIconSvg(habit.icon, 17) +
         '</div>' +
         '<div class="board-habit-meta">' +
           '<div class="board-habit-name">' + htmlEscape(habit.name) + kindTag + '</div>' +
-          '<div class="board-habit-sub tabular-nums">' +
-            (freqHint ? '<span>' + htmlEscape(freqHint) + '</span>' : '<span data-mobile-streak="' + htmlEscape(habit.id) + '">' + stats.currentStreak + ' d racha</span>') +
-          '</div>' +
+          '<div class="board-habit-sub">' + htmlEscape(freqHint || 'Diario') + '</div>' +
         '</div>' +
-        (!IS_DESKTOP && freqHint
-          ? '<span class="board-mobile-streak streak-num" data-mobile-streak="' + htmlEscape(habit.id) + '" style="' + (stats.currentStreak > 0 ? 'color:' + htmlEscape(habit.color) + ';' : '') + '">' + stats.currentStreak + '</span>'
-          : '') +
       '</div>' +
       '<div class="board-cells-track">' + cellsHtml + '</div>' +
-      metricsHtml +
+      '<div class="board-metrics">' +
+        '<div class="board-metric-val streak-num' + (stats.currentStreak > 0 ? ' is-active' : '') + '" data-metric="current" style="' + (stats.currentStreak > 0 ? 'color:' + htmlEscape(habit.color) + ';' : '') + '">' + stats.currentStreak + '</div>' +
+        '<div class="board-metric-val streak-num" data-metric="longest">' + stats.longestStreak + '</div>' +
+        '<div class="board-metric-val streak-num" data-metric="total">' + stats.totalCompletions + '</div>' +
+      '</div>' +
     '</div>'
   );
 }
@@ -367,9 +415,11 @@ function renderBoardTab() {
   var theme = getEffectiveTheme();
   var activeAll = habits.filter(function (h) { return h && !h.archived_at; });
   var sum = computeBoardSummary(activeAll, today);
+  updateHeaderTodayPulse(sum);
+
   var dates = getBoardDates();
   var visibleHabits = getActiveHabitsSorted();
-  var step = Math.max(5, Math.floor(dates.length / 2));
+  var step = IS_DESKTOP ? 7 : 7;
   var anchor = boardAnchorDate || today;
   var isAtToday = anchor >= today;
   var firstDate = dates[0];
@@ -378,27 +428,21 @@ function renderBoardTab() {
   var rangeMax = firstDate < lastDate ? lastDate : firstDate;
   var rangeLabel = formatShortDateEs(rangeMin) + ' – ' + formatShortDateEs(rangeMax);
 
-  // KPIs superiores
-  var kpisHtml =
-    '<div class="summary" id="boardSummaryKpis">' +
-      '<div class="scard t-teal' + (sum.isPerfectDay ? ' is-perfect-card' : '') + '">' +
-        '<div class="scard-label">Hoy</div>' +
-        '<div class="scard-value tabular-nums" id="kpiTodayVal">' + sum.doneToday + ' / ' + sum.scheduledToday + '</div>' +
-        '<div class="scard-sub" id="kpiTodaySub">' + (sum.isPerfectDay ? 'día perfecto' : 'completados') + '</div>' +
-      '</div>' +
-      '<div class="scard t-green">' +
-        '<div class="scard-label">Últimos 7 d</div>' +
-        '<div class="scard-value tabular-nums" id="kpiWeekVal">' + sum.weekRate + ' %</div>' +
-        '<div class="scard-sub">consistencia</div>' +
-      '</div>' +
-      '<div class="scard t-indigo">' +
-        '<div class="scard-label">Mejor racha</div>' +
-        '<div class="scard-value tabular-nums" id="kpiStreakVal">' + sum.bestActiveStreak + ' d</div>' +
-        '<div class="scard-sub">activa</div>' +
-      '</div>' +
-    '</div>';
+  // Estado vacío editorial y limpio si aún no hay hábitos
+  if (!activeAll.length) {
+    return (
+      '<div class="tab-enter">' +
+        renderEmptyState(
+          'Tu cadena empieza hoy',
+          'Añade tu primer hábito y toca su recuadro cada día. Cuantos más días encadenes, más profundo y brillante se volverá tu tablero.',
+          renderHabitIconSvg('target', 24),
+          '<button type="button" class="btn-primary" style="width:auto;padding:0 26px;" data-action="open-new-habit">Crear primer hábito</button>'
+        ) +
+      '</div>'
+    );
+  }
 
-  // Barra de filtros y navegación temporal
+  // Barra ligera de navegación temporal + filtros (protagonismo absoluto al tablero)
   var sortedGroups = habitGroups.slice().sort(function (a, b) {
     return (a.sort_order || 0) - (b.sort_order || 0);
   });
@@ -416,78 +460,55 @@ function renderBoardTab() {
       '</button>';
   }
 
-  var toolbarHtml =
-    '<div class="board-toolbar">' +
-      '<div class="filter-chips-scroll">' + filterChipsHtml + '</div>' +
-      '<div class="board-nav-cluster">' +
-        '<select class="board-sort-select" aria-label="Ordenar hábitos" data-action="set-board-sort">' +
-          '<option value="manual"' + (boardSort === 'manual' ? ' selected' : '') + '>Orden manual</option>' +
-          '<option value="pending"' + (boardSort === 'pending' ? ' selected' : '') + '>Pendientes primero</option>' +
-          '<option value="streak"' + (boardSort === 'streak' ? ' selected' : '') + '>Mayor racha</option>' +
-          '<option value="name"' + (boardSort === 'name' ? ' selected' : '') + '>Alfabético</option>' +
-        '</select>' +
+  var controlsBarHtml =
+    '<div class="ev-top-strip">' +
+      '<div class="ev-period-cluster">' +
         '<div class="board-date-nav">' +
-          '<button type="button" class="board-nav-btn" data-action="shift-board" data-delta="' + (-step) + '" aria-label="Días anteriores">' +
-            '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
+          '<button type="button" class="board-nav-btn" data-action="shift-board" data-delta="' + (-step) + '" aria-label="Semana anterior">' +
+            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
           '</button>' +
           '<span class="board-range-label tabular-nums">' + htmlEscape(rangeLabel) + '</span>' +
-          '<button type="button" class="board-nav-btn" data-action="shift-board" data-delta="' + step + '" aria-label="Días siguientes"' + (isAtToday ? ' disabled' : '') + '>' +
-            '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
+          '<button type="button" class="board-nav-btn" data-action="shift-board" data-delta="' + step + '" aria-label="Semana siguiente"' + (isAtToday ? ' disabled' : '') + '>' +
+            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
           '</button>' +
         '</div>' +
+        (!isAtToday ? '<button type="button" class="pill-btn" data-action="jump-today">Hoy</button>' : '') +
+      '</div>' +
+      '<div class="ev-filters-cluster">' +
+        '<div class="filter-chips-scroll">' + filterChipsHtml + '</div>' +
+        '<select class="board-sort-select" aria-label="Ordenar hábitos" data-action="set-board-sort">' +
+          '<option value="manual"' + (boardSort === 'manual' ? ' selected' : '') + '>Manual</option>' +
+          '<option value="pending"' + (boardSort === 'pending' ? ' selected' : '') + '>Pendientes</option>' +
+          '<option value="streak"' + (boardSort === 'streak' ? ' selected' : '') + '>Racha</option>' +
+          '<option value="name"' + (boardSort === 'name' ? ' selected' : '') + '>A–Z</option>' +
+        '</select>' +
       '</div>' +
     '</div>';
 
-  // Estado vacío si todavía no hay hábitos activos
-  if (!activeAll.length) {
-    return (
-      '<div class="tab-enter">' +
-        (IS_DESKTOP
-          ? '<div class="dt-page-head"><div><h1 class="dt-page-title">Tablero</h1><p class="dt-page-sub">' + htmlEscape(formatLongDateEs(today)) + '</p></div></div>'
-          : '') +
-        kpisHtml +
-        '<div style="margin-top:14px;">' +
-          renderEmptyState(
-            'Crea tu primer hábito',
-            'Empieza con un hábito diario o semanal. Cada día que encadenes intensificará el color de tu tablero.',
-            renderHabitIconSvg('target', 24),
-            '<button type="button" class="btn-primary" style="width:auto;padding:0 22px;" data-action="open-new-habit">Nuevo hábito</button>'
-          ) +
-        '</div>' +
-      '</div>'
-    );
-  }
-
-  // Cabecera de días del tablero
+  // Cabecera de días
   var daysHeaderHtml = '';
   for (var di = 0; di < dates.length; di++) {
     var dk = dates[di];
     var dObj = htParseDateKey(dk);
     var wdIdx = htIsoWeekday(dk) - 1;
     var isTodayCol = dk === today;
-    var showMonthBadge = di === 0 || (dObj && dObj.getDate() === 1);
+    var showMonth = IS_DESKTOP && (di === 0 || (dObj && dObj.getDate() === 1));
     daysHeaderHtml +=
       '<div class="board-day-head' + (isTodayCol ? ' is-today' : '') + (isTodayCol && sum.isPerfectDay ? ' is-perfect' : '') + '" data-day-head="' + dk + '">' +
-        '<span class="board-day-month">' + (showMonthBadge && dObj ? MONTHS_SHORT[dObj.getMonth()] : '') + '</span>' +
+        (showMonth && dObj ? '<span class="board-day-month">' + MONTHS_SHORT[dObj.getMonth()] + '</span>' : (IS_DESKTOP ? '<span class="board-day-month"></span>' : '')) +
         '<span class="board-day-wd">' + WEEKDAYS_SHORT[wdIdx] + '</span>' +
         '<span class="board-day-num tabular-nums">' + (dObj ? dObj.getDate() : '') + '</span>' +
       '</div>';
   }
 
-  var metricsHeadHtml = IS_DESKTOP
-    ? '<div class="board-metrics-head">' +
-        '<span>Racha</span><span>Récord</span><span>Total</span>' +
-      '</div>'
-    : '';
-
-  // Construcción de filas (agrupadas si hay grupos y el orden es manual y filtro = all)
+  // Construcción de filas (agrupadas si hay grupos, orden manual y filtro todos)
   var rowsHtml = '';
   var shouldGroup = sortedGroups.length > 0 && boardSort === 'manual' && boardFilter === 'all';
 
   if (!visibleHabits.length) {
     rowsHtml =
-      '<div class="board-empty-filter">' +
-        'No hay hábitos en este filtro. ' +
+      '<div class="glass-card board-empty-filter">' +
+        'Todos los hábitos de este filtro están completados. ' +
         '<button type="button" class="auth-link-btn" style="min-height:32px;" data-action="set-board-filter" data-val="all">Ver todos</button>' +
       '</div>';
   } else if (shouldGroup) {
@@ -524,33 +545,39 @@ function renderBoardTab() {
     }
   }
 
+  // Móvil: cabecera sticky de 7 días + bandas full-width de recuadros grandes
+  if (!IS_DESKTOP) {
+    return (
+      '<div class="tab-enter ev-mobile-board">' +
+        controlsBarHtml +
+        '<div class="ev-mob-days-sticky">' +
+          '<div class="ev-tiles-grid">' + daysHeaderHtml + '</div>' +
+        '</div>' +
+        '<div class="ev-bands-list" id="boardRowsWrap">' + rowsHtml + '</div>' +
+        '<div class="board-hint">Mantén pulsado un recuadro para saltar el día o escribir una nota.</div>' +
+      '</div>'
+    );
+  }
+
+  // Escritorio: gran tablero panorámico Liquid Glass de bloques grandes
   return (
     '<div class="tab-enter">' +
-      (IS_DESKTOP
-        ? '<div class="dt-page-head">' +
-            '<div><h1 class="dt-page-title">Tablero</h1><p class="dt-page-sub">' + htmlEscape(formatLongDateEs(today)) + '</p></div>' +
-            '<div class="dt-head-actions">' +
-              (!isAtToday ? '<button type="button" class="pill-btn" data-action="jump-today">Volver a Hoy</button>' : '') +
-            '</div>' +
-          '</div>'
-        : '') +
-      kpisHtml +
-      toolbarHtml +
+      controlsBarHtml +
       '<div class="board-card">' +
         '<div class="board-header-row">' +
-          '<div class="board-habit-sticky board-head-label">Hábito</div>' +
+          '<div class="board-habit-sticky board-head-label">Hábitos</div>' +
           '<div class="board-cells-track">' + daysHeaderHtml + '</div>' +
-          metricsHeadHtml +
+          '<div class="board-metrics-head"><span>Racha</span><span>Récord</span><span>Total</span></div>' +
         '</div>' +
         '<div class="board-rows-wrap" id="boardRowsWrap">' + rowsHtml + '</div>' +
       '</div>' +
-      '<div class="board-hint">Mantén pulsada una celda (o clic derecho) para saltar un día o añadir una nota.</div>' +
+      '<div class="board-hint">Clic izquierdo para completar · Clic derecho para saltar el día (Skip) o añadir una nota.</div>' +
     '</div>'
   );
 }
 
 // -----------------------------------------------------------------------------
-// 4. Actualización incremental de fila + animaciones GPU (cellPop + chainWave)
+// 4. Actualización incremental GPU de fila (cellPop + chainWave + perfectPulse)
 // -----------------------------------------------------------------------------
 
 function patchBoardAfterToggle(habitId, toggledDateKey, triggeredPop) {
@@ -576,7 +603,6 @@ function patchBoardAfterToggle(habitId, toggledDateKey, triggeredPop) {
       if (dk === toggledDateKey && triggeredPop) {
         newBtn.classList.add('pop');
       } else if (dk > toggledDateKey && newBtn.classList.contains('is-done') && newBtn.style.background !== prevBg) {
-        // Propagación en cascada (chainWave) al unir o modificar una cadena
         waveDelayIdx++;
         (function (el, delay) {
           setTimeout(function () {
@@ -587,7 +613,7 @@ function patchBoardAfterToggle(habitId, toggledDateKey, triggeredPop) {
       }
     });
 
-    // Actualizar contadores de la fila
+    // Actualizar contadores escritorio
     var mCur = row.querySelector('[data-metric="current"]');
     var mLong = row.querySelector('[data-metric="longest"]');
     var mTot = row.querySelector('[data-metric="total"]');
@@ -599,28 +625,20 @@ function patchBoardAfterToggle(habitId, toggledDateKey, triggeredPop) {
     if (mLong) mLong.textContent = String(stats.longestStreak);
     if (mTot) mTot.textContent = String(stats.totalCompletions);
 
+    // Actualizar contadores móvil
     var mMob = row.querySelector('[data-mobile-streak="' + habitId + '"]');
+    var mBest = row.querySelector('[data-mobile-best="' + habitId + '"]');
     if (mMob) {
-      mMob.textContent = mMob.classList.contains('board-mobile-streak')
-        ? String(stats.currentStreak)
-        : (stats.currentStreak + ' d racha');
-      if (mMob.classList.contains('board-mobile-streak')) {
-        mMob.style.color = stats.currentStreak > 0 ? habit.color : '';
-      }
+      mMob.textContent = String(stats.currentStreak);
+      mMob.style.color = stats.currentStreak > 0 ? habit.color : '';
     }
+    if (mBest) mBest.textContent = '/ ' + stats.longestStreak;
   }
 
-  // Actualizar KPIs globales y brillo de Día Perfecto
+  // Actualizar micro-anillo de progreso diario en cabecera y brillo de Día Perfecto
   var activeAll = habits.filter(function (h) { return h && !h.archived_at; });
   var sum = computeBoardSummary(activeAll, today);
-  var kToday = document.getElementById('kpiTodayVal');
-  var kSub = document.getElementById('kpiTodaySub');
-  var kWeek = document.getElementById('kpiWeekVal');
-  var kStr = document.getElementById('kpiStreakVal');
-  if (kToday) kToday.textContent = sum.doneToday + ' / ' + sum.scheduledToday;
-  if (kSub) kSub.textContent = sum.isPerfectDay ? 'día perfecto' : 'completados';
-  if (kWeek) kWeek.textContent = sum.weekRate + ' %';
-  if (kStr) kStr.textContent = sum.bestActiveStreak + ' d';
+  updateHeaderTodayPulse(sum);
 
   var todayHead = document.querySelector('[data-day-head="' + today + '"]');
   if (todayHead) {
@@ -631,8 +649,6 @@ function patchBoardAfterToggle(habitId, toggledDateKey, triggeredPop) {
       setTimeout(function () { todayHead.classList.remove('perfect-pulse'); }, 650);
     }
   }
-  var firstCard = document.querySelector('#boardSummaryKpis .scard');
-  if (firstCard) firstCard.classList.toggle('is-perfect-card', sum.isPerfectDay);
 }
 
 // -----------------------------------------------------------------------------
@@ -698,7 +714,7 @@ function openDayDetailModal(habitId, dateKey) {
   lockBodyScroll();
 }
 
-function handleBoardCellTap(habitId, dateKey, cellEl) {
+function handleBoardCellTap(habitId, dateKey) {
   if (_longPressTriggered) {
     _longPressTriggered = false;
     return;
@@ -712,7 +728,7 @@ function handleBoardCellTap(habitId, dateKey, cellEl) {
   }
 }
 
-// Eventos de pulsación larga (móvil) y clic derecho (escritorio) en celdas del tablero
+// Pulsación larga (móvil) y clic derecho (escritorio) en celdas del tablero
 document.addEventListener('pointerdown', function (e) {
   var cell = e.target.closest('.habit-cell[data-habit-id]');
   if (!cell || cell.disabled || e.button === 2) return;
@@ -749,7 +765,6 @@ document.addEventListener('contextmenu', function (e) {
   openDayDetailModal(cell.getAttribute('data-habit-id'), cell.getAttribute('data-date'));
 });
 
-// Cambio en el desplegable de ordenación del tablero
 document.addEventListener('change', function (e) {
   var sel = e.target.closest('[data-action="set-board-sort"]');
   if (!sel) return;

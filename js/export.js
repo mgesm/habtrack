@@ -602,34 +602,34 @@ function renderPdfHeatmapDataUrl(activeHabits, endDateKey) {
 }
 
 function drawPdfBrandHeader(doc, rangeLabel) {
-  // Isotipo 2x2 vectorial habtrack
-  doc.setFillColor(12, 20, 24);
-  doc.roundedRect(14, 13, 10, 10, 2.4, 2.4, 'F');
-  doc.setFillColor(18, 92, 92);
-  doc.roundedRect(15.4, 14.4, 3.1, 3.1, 0.7, 0.7, 'F');
-  doc.setFillColor(10, 148, 142);
-  doc.roundedRect(19.5, 14.4, 3.1, 3.1, 0.7, 0.7, 'F');
-  doc.setFillColor(29, 185, 132);
-  doc.roundedRect(15.4, 18.5, 3.1, 3.1, 0.7, 0.7, 'F');
+  // Emblema vectorial Kinetic h + orbe habtrack
+  doc.setFillColor(13, 16, 24);
+  doc.roundedRect(14, 12.5, 11, 11, 2.8, 2.8, 'F');
+  // Pilar coral-ámbar izquierdo
+  doc.setFillColor(255, 110, 62);
+  doc.roundedRect(16.4, 14.5, 2, 7, 1, 1, 'F');
+  // Arco y columna derecha turquesa-esmeralda
+  doc.setFillColor(0, 199, 190);
+  doc.roundedRect(18.2, 17.5, 4.2, 1.8, 0.8, 0.8, 'F');
   doc.setFillColor(52, 199, 89);
-  doc.roundedRect(19.5, 18.5, 3.1, 3.1, 0.7, 0.7, 'F');
+  doc.roundedRect(20.6, 17.5, 2, 4, 1, 1, 'F');
+  // Orbe corona superior derecho
+  doc.setFillColor(110, 238, 218);
+  doc.circle(21.6, 15.6, 1.1, 'F');
 
-  // Wordmark limpio White Edition
+  // Wordmark unitario limpio White Edition
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(17);
+  doc.setFontSize(17.5);
   doc.setTextColor(15, 23, 42);
-  doc.text('hab', 27, 19.8);
-  var habW = doc.getTextWidth('hab');
-  doc.setTextColor(0, 155, 147);
-  doc.text('track', 27 + habW, 19.8);
+  doc.text('habtrack', 28, 19.6);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(100, 116, 139);
-  doc.text('Informe de constancia · ' + rangeLabel, 27, 24.2);
+  doc.text('Informe de constancia · ' + rangeLabel, 28, 24.2);
 
   var genDate = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
-  doc.text('Exportado: ' + genDate, 196, 19.8, { align: 'right' });
+  doc.text('Exportado: ' + genDate, 196, 19.6, { align: 'right' });
 
   doc.setDrawColor(226, 232, 240);
   doc.setLineWidth(0.25);
