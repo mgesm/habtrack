@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="habtrack">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EEF0F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#06060A" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<title>habtrack</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://bpwwjfibxjvrkodhvthe.supabase.co wss://bpwwjfibxjvrkodhvthe.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<link rel="stylesheet" href="./styles.css">
+<script src="./js/theme-init.js"></script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=1">
+<link rel="apple-touch-icon" href="icon-192.png?v=1">
+<script defer src="./supabase-js.min.js"></script>
+<script defer src="./js/core.js"></script>
+<script defer src="./js/habits.js"></script>
+<script defer src="./js/sync.js"></script>
+<script defer src="./js/board.js"></script>
+<script defer src="./js/charts.js"></script>
+<script defer src="./js/export.js"></script>
+<script defer src="./js/ui.js"></script>
+<script defer src="./js/bootstrap.js"></script>
+</head>
+<body>
+<!-- Malla ambiental Liquid Glass (paleta propia habtrack: turquesa · esmeralda · índigo) -->
+<div class="mesh-bg" aria-hidden="true">
+  <div class="mesh-orb m1"></div>
+  <div class="mesh-orb m2"></div>
+  <div class="mesh-orb m3"></div>
+</div>
+
+<!-- Banner offline -->
+<div class="offline-banner" id="offlineBanner" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+  <span>sin conexión · modo offline</span>
+</div>
+
+<!-- Región accesible de avisos -->
+<div id="ariaLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Toast superior Dynamic Island (con acción Deshacer / Actualizar) -->
+<div class="undo-toast" id="undoToast" role="status" aria-live="polite">
+  <span class="undo-toast-msg" id="undoToastMsg"></span>
+  <button type="button" class="undo-toast-btn" id="undoToastBtn" data-action="undo-toast-action">Deshacer</button>
+</div>
+
+<!-- Toast informativo compacto -->
+<div class="success-toast" id="successToast" role="status" aria-live="polite"></div>
+
+<!-- Pantalla de carga exclusiva habtrack ("Chain Ignition") -->
+<div class="loading-overlay" id="loadingOverlay" aria-label="Cargando habtrack">
+  <div class="ht-loader">
+    <div class="ht-loader-chain" aria-hidden="true">
+      <span class="ht-loader-tile t1"></span>
+      <span class="ht-loader-tile t2"></span>
+      <span class="ht-loader-tile t3"></span>
+      <span class="ht-loader-tile t4"></span>
+    </div>
+    <div class="ht-loader-wordmark">
+      <span class="ht-wm-main">hab</span><span class="ht-wm-accent">track</span>
+    </div>
+    <div class="ht-loader-sub">un poco cada día</div>
+  </div>
+</div>
+
+<!-- Pantalla de autenticación -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-brand">
+    <div class="ht-mark ht-mark-lg" aria-hidden="true">
+      <span class="ht-mark-cell c1"></span>
+      <span class="ht-mark-cell c2"></span>
+      <span class="ht-mark-cell c3"></span>
+      <span class="ht-mark-cell c4"></span>
+    </div>
+    <h1 class="auth-wordmark">hab<span>track</span></h1>
+    <p class="auth-subtitle">constancia visual, sin ruido</p>
+  </div>
+
+  <div class="auth-glass-card">
+    <div class="auth-tabs" role="tablist" aria-label="Acceso">
+      <div class="auth-tab-pill" id="authTabPill"></div>
+      <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true" data-action="switch-auth-tab" data-mode="login">Entrar</button>
+      <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false" data-action="switch-auth-tab" data-mode="register">Crear cuenta</button>
+    </div>
+
+    <div id="authForm">
+      <div class="auth-field-group">
+        <div class="auth-field">
+          <label class="auth-field-label" for="authEmail">Email</label>
+          <input type="email" class="auth-input" id="authEmail" placeholder="tu@email.com" autocomplete="email">
+        </div>
+        <div class="auth-field-divider"></div>
+        <div class="auth-field">
+          <label class="auth-field-label" for="authPass">Contraseña</label>
+          <div class="auth-pass-row">
+            <input type="password" class="auth-input" id="authPass" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="auth-pass-toggle" data-action="toggle-auth-pass" data-id="authPass" aria-label="Mostrar contraseña" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="pass2Wrap" class="is-hidden">
+          <div class="auth-field-divider"></div>
+          <div class="auth-field">
+            <label class="auth-field-label" for="authPass2">Confirmar contraseña</label>
+            <div class="auth-pass-row">
+              <input type="password" class="auth-input" id="authPass2" placeholder="••••••••" autocomplete="new-password">
+              <button type="button" class="auth-pass-toggle" data-action="toggle-auth-pass" data-id="authPass2" aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary auth-submit" id="authSubmitBtn" data-action="submit-auth">Entrar</button>
+
+      <div id="forgotPassWrap" class="auth-forgot-wrap">
+        <button type="button" class="auth-link-btn" data-action="send-password-reset">¿Olvidaste tu contraseña?</button>
+      </div>
+
+      <div class="auth-divider"><span>o accede sin contraseña</span></div>
+
+      <button type="button" class="btn-secondary auth-magic-btn" data-action="send-magic-link">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>Enviar enlace mágico</span>
+      </button>
+
+      <div class="status-msg" id="authMsg" role="alert"></div>
+    </div>
+
+    <div id="magicSent" class="magic-sent is-hidden">
+      <div class="magic-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <p>Enlace enviado a<br><strong id="magicEmail"></strong></p>
+      <small>Revisa tu correo y abre el enlace para iniciar sesión.</small>
+      <button type="button" class="btn-secondary auth-magic-btn" data-action="show-auth-form">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>Volver</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- LAYOUT MÓVIL (< 768px)                                                  -->
+<!-- ======================================================================= -->
+<header class="app-header" id="appHeader">
+  <div class="header-brand" data-action="switch-tab" data-tab="0" role="button" tabindex="0" aria-label="Ir al tablero">
+    <div class="ht-mark ht-mark-sm" aria-hidden="true">
+      <span class="ht-mark-cell c1"></span>
+      <span class="ht-mark-cell c2"></span>
+      <span class="ht-mark-cell c3"></span>
+      <span class="ht-mark-cell c4"></span>
+    </div>
+    <span class="header-wordmark">hab<span>track</span></span>
+  </div>
+  <div class="header-actions" id="headerActions">
+    <button type="button" class="pill-btn tabular-nums" id="btnMobileToday" data-action="jump-today">Hoy</button>
+    <button type="button" class="icon-btn" id="btnMobileTheme" data-action="cycle-theme" aria-label="Cambiar tema">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="tab-content" id="tabContent" aria-live="polite"></main>
+
+<button type="button" class="fab fab-hidden" id="fabBtn" data-action="open-new-habit" aria-label="Nuevo hábito">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<nav class="bottom-nav" id="bottomNav" role="tablist" aria-label="Navegación principal">
+  <div class="bnav-pill" id="bnavPill"></div>
+  <button type="button" class="bnav-btn active" id="bn0" role="tab" aria-selected="true" data-action="switch-tab" data-tab="0">
+    <div class="bnav-icon-wrap">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </div>
+    <span class="bnav-label">Tablero</span>
+  </button>
+  <button type="button" class="bnav-btn" id="bn1" role="tab" aria-selected="false" data-action="switch-tab" data-tab="1">
+    <div class="bnav-icon-wrap">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    </div>
+    <span class="bnav-label">Hábitos</span>
+  </button>
+  <button type="button" class="bnav-btn" id="bn2" role="tab" aria-selected="false" data-action="switch-tab" data-tab="2">
+    <div class="bnav-icon-wrap">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <span class="bnav-label">Análisis</span>
+  </button>
+  <button type="button" class="bnav-btn" id="bn3" role="tab" aria-selected="false" data-action="switch-tab" data-tab="3">
+    <div class="bnav-icon-wrap">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+    <span class="bnav-label">Ajustes</span>
+  </button>
+</nav>
+
+<!-- ======================================================================= -->
+<!-- LAYOUT ESCRITORIO (>= 768px)                                            -->
+<!-- ======================================================================= -->
+<div class="dt-layout" id="dtLayout">
+  <aside class="dt-sidebar" aria-label="Menú lateral">
+    <div class="dt-brand" data-action="switch-tab" data-tab="0" role="button" tabindex="0">
+      <div class="ht-mark ht-mark-md" aria-hidden="true">
+        <span class="ht-mark-cell c1"></span>
+        <span class="ht-mark-cell c2"></span>
+        <span class="ht-mark-cell c3"></span>
+        <span class="ht-mark-cell c4"></span>
+      </div>
+      <div class="dt-brand-text">
+        <span class="dt-wordmark">hab<span>track</span></span>
+        <span class="dt-tagline">rutina diaria</span>
+      </div>
+    </div>
+
+    <nav class="dt-nav" role="tablist" aria-label="Secciones">
+      <button type="button" class="dt-nav-item active" id="dtNav0" role="tab" aria-selected="true" data-action="switch-tab" data-tab="0">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Tablero</span>
+      </button>
+      <button type="button" class="dt-nav-item" id="dtNav1" role="tab" aria-selected="false" data-action="switch-tab" data-tab="1">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Hábitos</span>
+      </button>
+      <button type="button" class="dt-nav-item" id="dtNav2" role="tab" aria-selected="false" data-action="switch-tab" data-tab="2">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Análisis</span>
+      </button>
+      <button type="button" class="dt-nav-item" id="dtNav3" role="tab" aria-selected="false" data-action="switch-tab" data-tab="3">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+
+    <button type="button" class="btn-primary dt-add-btn" data-action="open-new-habit">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Nuevo hábito</span>
+    </button>
+
+    <div class="dt-sidebar-footer">
+      <div class="dt-user-card">
+        <div class="dt-avatar" id="dtAvatar">?</div>
+        <div class="dt-user-meta">
+          <div class="dt-email" id="dtEmail">sesión</div>
+          <div class="dt-sync-label" id="dtSyncLabel">Conectado</div>
+        </div>
+        <button type="button" class="icon-btn-sm" data-action="cycle-theme" aria-label="Cambiar tema">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="dt-main">
+    <div class="dt-main-inner" id="dtTabContent" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- Selector de archivo oculto para importación local JSON -->
+<input type="file" id="htImportFileInput" accept=".json,application/json" class="is-hidden" aria-hidden="true">
+
+<!-- Contenedor raíz para modales dinámicos -->
+<div id="modalRoot"></div>
+</body>
+</html>

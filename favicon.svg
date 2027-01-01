@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#101A1E"/>
+      <stop offset="100%" stop-color="#070B0E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="76%" r="60%">
+      <stop offset="0%" stop-color="#00C7BE" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#00C7BE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="c4" x1="274" y1="274" x2="404" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00C7BE"/>
+      <stop offset="100%" stop-color="#34C759"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <rect x="6" y="6" width="500" height="500" rx="110" stroke="rgba(255,255,255,0.14)" stroke-width="4"/>
+  <!-- 2x2 progressive habit chain tiles -->
+  <rect x="108" y="108" width="130" height="130" rx="34" fill="#00C7BE" fill-opacity="0.24" stroke="#00C7BE" stroke-opacity="0.34" stroke-width="3"/>
+  <rect x="274" y="108" width="130" height="130" rx="34" fill="#00C7BE" fill-opacity="0.48" stroke="#00C7BE" stroke-opacity="0.52" stroke-width="3"/>
+  <rect x="108" y="274" width="130" height="130" rx="34" fill="#1DC68B" fill-opacity="0.72" stroke="#34C759" stroke-opacity="0.62" stroke-width="3"/>
+  <rect x="274" y="274" width="130" height="130" rx="34" fill="url(#c4)"/>
+  <rect x="276" y="276" width="126" height="126" rx="32" stroke="rgba(255,255,255,0.34)" stroke-width="3"/>
+</svg>
